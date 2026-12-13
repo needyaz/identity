@@ -10,8 +10,17 @@ analyze:
 test:
 	dart pub get
 	dart test
-	python3 -c "import cryptography" 2>/dev/null || python3 -m pip install --user --quiet cryptography
-	python3 tools/verify_vectors.py
+	@# python3 may be externally managed (PEP 668): use a venv inside .dart_tool, never the system site
+	@py=python3; \
+	if ! $$py -c "import cryptography" 2>/dev/null; then \
+	  venv=.dart_tool/verify-venv; \
+	  { [ -x $$venv/bin/python ] || python3 -m venv $$venv; } >&2 \
+	    && $$venv/bin/python -c "import cryptography" 2>/dev/null \
+	    || $$venv/bin/python -m pip install --quiet cryptography >&2 \
+	    || { echo "FAIL: cannot install python cryptography for tools/verify_vectors.py"; exit 1; }; \
+	  py=$$venv/bin/python; \
+	fi; \
+	$$py tools/verify_vectors.py || { echo "FAIL: tools/verify_vectors.py failed"; exit 1; }
 
 ## The native mirrors: LANES picks which (default both)
 LANES ?= test-swift test-android

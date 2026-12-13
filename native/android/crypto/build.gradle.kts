@@ -3,6 +3,12 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+
 android {
     namespace = "blue.luci.identity"
     compileSdk = 35
@@ -17,10 +23,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
@@ -33,7 +35,7 @@ android {
     // the Dart identity package's canonical copy) into a generated assets dir
     // at build time so there is no committed duplicate.
     sourceSets.getByName("androidTest").assets.srcDir(
-        layout.buildDirectory.dir("generated/androidTestAssets"))
+        layout.buildDirectory.dir("generated/androidTestAssets").get().asFile)
 
     // NOTE for consuming apps: dlopen-by-soname (see identity_crypto_jni.c)
     // requires the .so to be extracted to disk at install time, not left

@@ -1,24 +1,28 @@
 #!/usr/bin/env bash
-# Print the adb serial of a running Android emulator or device, booting the first AVD headlessly when none is up.
-# Override the AVD with AVD=<name>. Everything but the serial goes to stderr.
-set -euo pipefail
-SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Android/Sdk}}"
-[ -d "$SDK" ] || SDK="$HOME/Library/Android/sdk"
-ADB="$SDK/platform-tools/adb"
-EMULATOR="$SDK/emulator/emulator"
-serial() { "$ADB" devices 2>/dev/null | awk 'NR>1 && $2=="device" && !f {print $1; f=1}'; }
-S="$(serial || true)"
-if [ -z "$S" ]; then
-  AVD="${AVD:-$("$EMULATOR" -list-avds 2>/dev/null | grep -vi screenshot | head -1)}"
-  [ -n "$AVD" ] || { echo "no Android AVD found (set AVD)" >&2; exit 1; }
-  echo "booting Android emulator '$AVD' (headless)" >&2
-  nohup "$EMULATOR" -avd "$AVD" -no-window -no-audio -no-boot-anim -no-snapshot >/dev/null 2>&1 &
-  "$ADB" wait-for-device
-  for _ in $(seq 1 150); do
-    [ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+# Wait for each Android device named in PICARD_DEVICE_IDS (space separated adb serials) to finish booting,
+# then print the serials, one per line, on stdout. Never looks a device up by name, never boots one.
+# Tools come from the environment: ADB (default: adb on PATH). Logs go to PICARD_LOG_DIR.
+# Deadline per device: BOOT_DEADLINE seconds (default 120).
+set -uo pipefail
+
+fail() { echo "FAIL: $*"; exit 1; }
+
+[ -n "${PICARD_DEVICE_IDS:-}" ] || fail "PICARD_DEVICE_IDS is not set"
+[ -n "${PICARD_LOG_DIR:-}" ] || fail "PICARD_LOG_DIR is not set"
+mkdir -p "$PICARD_LOG_DIR" || fail "cannot create PICARD_LOG_DIR"
+LOG="$PICARD_LOG_DIR/android_device.log"
+ADB="${ADB:-adb}"
+command -v "$ADB" >/dev/null 2>&1 || fail "adb not found (set ADB)"
+DEADLINE="${BOOT_DEADLINE:-120}"
+
+for id in $PICARD_DEVICE_IDS; do
+  end=$((SECONDS + DEADLINE))
+  while :; do
+    state="$("$ADB" -s "$id" get-state 2>>"$LOG" | tr -d '\r')"
+    boot="$("$ADB" -s "$id" shell getprop sys.boot_completed 2>>"$LOG" | tr -d '\r')"
+    [ "$state" = "device" ] && [ "$boot" = "1" ] && break
+    [ "$SECONDS" -lt "$end" ] || fail "device $id not ready after ${DEADLINE}s"
     sleep 2
   done
-  [ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] || { echo "emulator never finished booting" >&2; exit 1; }
-  S="$(serial)"
-fi
-echo "$S"
+  echo "$id"
+done

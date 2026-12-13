@@ -22,6 +22,11 @@ test-native:
 test-swift:
 	cd native/ios/IdentityCrypto && swift test
 
-## Android mirror on an emulator
+## Android mirror on the devices in PICARD_DEVICE_IDS (logs to PICARD_LOG_DIR)
 test-android:
-	@serial="$$(bash tool/android_device.sh)" && cd native/android && ANDROID_SERIAL="$$serial" ./gradlew :crypto:connectedDebugAndroidTest
+	@set -u; mkdir -p "$$PICARD_LOG_DIR"; \
+	serials="$$(bash tool/android_device.sh)" || { echo "$$serials"; exit 1; }; \
+	for s in $$serials; do \
+	  ( cd native/android && ANDROID_SERIAL="$$s" ./gradlew --console=plain :crypto:connectedDebugAndroidTest ) >"$$PICARD_LOG_DIR/android-$$s.log" 2>&1 \
+	    || { echo "FAIL: android tests failed on $$s (see $$PICARD_LOG_DIR/android-$$s.log)"; exit 1; }; \
+	done

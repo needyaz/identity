@@ -20,22 +20,25 @@ void main() {
         isTrue);
   });
 
-  test('androidTest assets srcDir gets a File, not a Provider', () {
+  test('configures no source set at all', () {
+    expect(_script().contains('sourceSets'), isFalse);
+    expect(_script().contains('srcDir'), isFalse);
+  });
+
+  test('vectors are copied into the default androidTest assets folder', () {
     final text = _script();
     expect(
-        text.contains('layout.buildDirectory.dir("generated/androidTestAssets")'
-            '.get().asFile)'),
+        text.contains(
+            'into(layout.projectDirectory.dir("src/androidTest/assets"))'),
         isTrue);
-    expect(
-        RegExp(r'assets\.srcDir\(\s*layout\.buildDirectory\.dir\("[^"]*"\)\s*\)')
-            .hasMatch(text),
-        isFalse);
+    expect(text.contains('generated/androidTestAssets'), isFalse);
+    expect(File('.gitignore').readAsStringSync().split('\n'),
+        contains('native/android/crypto/src/androidTest/assets/'));
   });
 
   test('the vector copy task still runs before androidTest asset tasks', () {
     final text = _script();
     expect(text.contains('copyCryptoVectors'), isTrue);
     expect(text.contains('dependsOn(copyCryptoVectors)'), isTrue);
-    expect(text.contains('generated/androidTestAssets'), isTrue);
   });
 }

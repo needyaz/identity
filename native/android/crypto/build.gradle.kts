@@ -32,10 +32,9 @@ android {
     // Instrumented crypto-parity test (CryptoVectorsAndroidTest) runs on the
     // emulator because NativeCrypto is JNI. It reads the SHARED vectors from
     // the test APK's assets; copy the single source (../../test/crypto_vectors.json,
-    // the Dart identity package's canonical copy) into a generated assets dir
-    // at build time so there is no committed duplicate.
-    sourceSets.getByName("androidTest").assets.srcDir(
-        layout.buildDirectory.dir("generated/androidTestAssets").get().asFile)
+    // the Dart identity package's canonical copy) into the module's default
+    // androidTest assets dir at build time (git-ignored) so there is no
+    // committed duplicate. No source set is configured here (AGP-version safe).
 
     // NOTE for consuming apps: dlopen-by-soname (see identity_crypto_jni.c)
     // requires the .so to be extracted to disk at install time, not left
@@ -59,7 +58,7 @@ dependencies {
 // merge so the instrumented test can read the same file the Dart/Swift suites do.
 val copyCryptoVectors by tasks.registering(Copy::class) {
     from(rootProject.file("../../test/crypto_vectors.json"))
-    into(layout.buildDirectory.dir("generated/androidTestAssets"))
+    into(layout.projectDirectory.dir("src/androidTest/assets"))
 }
 tasks.matching { it.name.contains("AndroidTest") && it.name.contains("Assets") }
     .configureEach { dependsOn(copyCryptoVectors) }

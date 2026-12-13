@@ -41,6 +41,8 @@ native/android/.gradle/
 native/android/**/build/
 native/android/**/.cxx/
 native/android/local.properties
+# Crypto vectors copied in at build time by copyCryptoVectors
+native/android/crypto/src/androidTest/assets/
 *.iml
 
 # SwiftPM build products (package moved to native/ios/IdentityCrypto/)

@@ -33,7 +33,8 @@ test-swift:
 
 ## Android mirror on the devices in PICARD_DEVICE_IDS (logs to PICARD_LOG_DIR)
 test-android:
-	@set -u; mkdir -p "$$PICARD_LOG_DIR"; \
+	@[ -n "$${PICARD_LOG_DIR:-}" ] || { echo "FAIL: PICARD_LOG_DIR is not set"; exit 1; }; \
+	mkdir -p "$$PICARD_LOG_DIR"; \
 	serials="$$(bash tool/android_device.sh)" || { echo "$$serials"; exit 1; }; \
 	for s in $$serials; do \
 	  ( cd native/android && ANDROID_SERIAL="$$s" ./gradlew --console=plain :crypto:connectedDebugAndroidTest ) >"$$PICARD_LOG_DIR/android-$$s.log" 2>&1 \

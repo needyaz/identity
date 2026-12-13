@@ -64,4 +64,34 @@ void main() {
     expect(r.exitCode, 0);
     expect(r.stdout.toString().trim().split('\n'), ['emu-1', 'emu-2']);
   });
+
+  test('prints FAIL: when PICARD_LOG_DIR is unset', () {
+    final r = Process.runSync('bash', ['tool/android_device.sh'],
+        environment: {'PICARD_DEVICE_IDS': 'emu-1'},
+        includeParentEnvironment: false);
+    expect(r.exitCode, isNot(0));
+    expect(r.stdout.toString(), startsWith('FAIL:'));
+  });
+
+  test('prints FAIL: when adb is not found', () {
+    final tmp = _tmp();
+    final r = Process.runSync('bash', ['tool/android_device.sh'],
+        environment: {
+          'PICARD_DEVICE_IDS': 'emu-1',
+          'PICARD_LOG_DIR': tmp.path,
+          'ADB': '${tmp.path}/no-such-adb',
+          'PATH': '/usr/bin:/bin',
+        },
+        includeParentEnvironment: false);
+    expect(r.exitCode, isNot(0));
+    expect(r.stdout.toString(), startsWith('FAIL:'));
+  });
+
+  test('make test-android prints FAIL: when PICARD_LOG_DIR is unset', () {
+    final r = Process.runSync('make', ['test-android'],
+        environment: {'PATH': Platform.environment['PATH'] ?? '/usr/bin:/bin'},
+        includeParentEnvironment: false);
+    expect(r.exitCode, isNot(0));
+    expect(r.stdout.toString(), contains('FAIL: PICARD_LOG_DIR'));
+  });
 }

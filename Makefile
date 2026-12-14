@@ -1,4 +1,4 @@
-# The same checks CI runs (.github/workflows/ci.yml), as make targets.
+# The repository's checks, as make targets.
 .PHONY: analyze test test-native test-swift test-android
 
 ## dart analyze
@@ -6,7 +6,7 @@ analyze:
 	dart pub get
 	dart analyze
 
-## dart test, then re-derive the SPEC.md vectors independently (needs libsodium and python3 cryptography, as in CI)
+## dart test, then re-derive the SPEC.md vectors independently (needs libsodium and python3 cryptography)
 test:
 	dart pub get
 	dart test

@@ -1,7 +1,5 @@
 # identity
 
-[![CI](https://github.com/needyaz/identity/actions/workflows/ci.yml/badge.svg)](https://github.com/needyaz/identity/actions/workflows/ci.yml)
-
 Identity, key derivation, and crypto primitives for Luci apps. This package
 is the crypto that shipped in a production app, extracted in place.
 
@@ -136,8 +134,8 @@ vectors.
 
 Three independent implementations of the same crypto (Dart, Swift, Kotlin/JNI),
 three independent test suites, all three pinned against the same
-`test/crypto_vectors.json` golden vectors. CI runs the Dart, Swift, and
-Android-emulator suites on every push (badge above).
+`test/crypto_vectors.json` golden vectors. `make test`, `make test-swift`, and
+`make test-android` run the Dart, Swift, and Android-emulator suites.
 
 ### Derivation vectors: independent computation
 

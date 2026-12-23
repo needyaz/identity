@@ -67,6 +67,14 @@ void main() {
     expect(_calls(tmp), isEmpty);
   });
 
+  test('a bad entry after a valid one fails before anything runs', () {
+    final tmp = _tmp();
+    final r = _run(tmp, 'test/crypto_test.dart\nnative/ios/Foo.swift');
+    expect(r.exitCode, isNot(0));
+    expect(r.stdout.toString(), contains('FAIL:'));
+    expect(_calls(tmp), isEmpty);
+  });
+
   test('FAIL: when only blank entries are given', () {
     final tmp = _tmp();
     final r = _run(tmp, '\n  \n');

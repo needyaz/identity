@@ -4,7 +4,7 @@
 # The caller checks PICARD_TESTS is non-empty; anything unusable prints FAIL:.
 set -u
 tests="${PICARD_TESTS:-}"
-ran=0
+files=(); names=(); hasn=(); lines=()
 while IFS= read -r line || [ -n "$line" ]; do
   line="${line%$'\r'}"
   line="${line#"${line%%[![:space:]]*}"}"
@@ -23,11 +23,14 @@ while IFS= read -r line || [ -n "$line" ]; do
     *) echo "FAIL: PICARD_TESTS entry is not a test/*_test.dart file handled here: $file"; exit 1 ;;
   esac
   [ -f "$file" ] || { echo "FAIL: PICARD_TESTS names a file that does not exist: $file"; exit 1; }
-  if [ "$has_name" = 1 ]; then
-    dart test "$file" --plain-name "$name" || { echo "FAIL: dart test failed or matched nothing: $line"; exit 1; }
-  else
-    dart test "$file" || { echo "FAIL: dart test failed: $file"; exit 1; }
-  fi
-  ran=$((ran+1))
+  files+=("$file"); names+=("$name"); hasn+=("$has_name"); lines+=("$line")
 done <<< "$tests"
-[ "$ran" -gt 0 ] || { echo "FAIL: PICARD_TESTS has no usable entries"; exit 1; }
+[ "${#files[@]}" -gt 0 ] || { echo "FAIL: PICARD_TESTS has no usable entries"; exit 1; }
+# Every entry is valid: now run them.
+for i in "${!files[@]}"; do
+  if [ "${hasn[$i]}" = 1 ]; then
+    dart test "${files[$i]}" --plain-name "${names[$i]}" || { echo "FAIL: dart test failed or matched nothing: ${lines[$i]}"; exit 1; }
+  else
+    dart test "${files[$i]}" || { echo "FAIL: dart test failed: ${files[$i]}"; exit 1; }
+  fi
+done

@@ -1,5 +1,5 @@
 # The repository's checks, as make targets.
-.PHONY: analyze test test-native test-swift test-android
+.PHONY: analyze test test-full test-native test-swift test-android
 
 ## dart analyze
 analyze:
@@ -8,6 +8,10 @@ analyze:
 
 ## dart test, then re-derive the SPEC.md vectors independently (needs libsodium and python3 cryptography)
 test:
+	@if [ -n "$${PICARD_TESTS:-}" ]; then bash tool/picard_tests.sh; exit $$?; fi; \
+	$(MAKE) --no-print-directory test-full
+
+test-full:
 	dart pub get
 	dart test
 	@# python3 may be externally managed (PEP 668): use a venv inside .dart_tool, never the system site
@@ -33,7 +37,8 @@ test-swift:
 
 ## Android mirror on the devices in PICARD_DEVICE_IDS (logs to PICARD_LOG_DIR)
 test-android:
-	@[ -n "$${PICARD_LOG_DIR:-}" ] || { echo "FAIL: PICARD_LOG_DIR is not set"; exit 1; }; \
+	@if [ -n "$${PICARD_TESTS:-}" ]; then bash tool/picard_tests.sh; exit $$?; fi; \
+	[ -n "$${PICARD_LOG_DIR:-}" ] || { echo "FAIL: PICARD_LOG_DIR is not set"; exit 1; }; \
 	mkdir -p "$$PICARD_LOG_DIR"; \
 	serials="$$(bash tool/android_device.sh)" || { echo "$$serials"; exit 1; }; \
 	for s in $$serials; do \

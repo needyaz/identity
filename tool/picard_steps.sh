@@ -2,12 +2,14 @@
 # One step of a test target, each writing its lines to $PICARD_LOG_DIR/picard-results.tsv
 # (build/logs/ without it). Every step ends by filling "did not run" for listed PICARD_TESTS
 # it did not cover, and exits non-zero if the step failed.
+#   pub              dart pub get
 #   dart [ARGS...]   dart test ARGS, report -> results.py flutter
 #   swift            swift test in native/ios/IdentityCrypto, log -> results.py xcode
 #   android          connectedDebugAndroidTest on each device of PICARD_DEVICE_IDS
 #   fill             results.write([]) only
 set -u
 cd "$(dirname "$0")/.." || exit 1
+. tool/picard_env.sh
 logs="${PICARD_LOG_DIR:-build/logs}"
 mkdir -p "$logs" || { echo "FAIL: cannot create $logs"; exit 1; }
 tools=tool/picard
@@ -54,6 +56,7 @@ android_step() {
 what="${1:-}"; [ $# -eq 0 ] || shift
 rc=0
 case "$what" in
+  pub) dart pub get || rc=1 ;;
   dart) dart_step "$@" || rc=1 ;;
   swift) swift_step || rc=1 ;;
   android) android_step || rc=1 ;;
@@ -61,4 +64,6 @@ case "$what" in
   *) echo "FAIL: picard_steps.sh: unknown step: $what"; exit 1 ;;
 esac
 fill || rc=1
+# android and the Makefile's other steps print their own FAIL: lines; the rest say it here.
+[ "$rc" -eq 0 ] || [ "$what" = android ] || echo "FAIL: $what step failed (logs in $logs)"
 exit $rc

@@ -2,6 +2,7 @@
 # Re-derive the SPEC.md vectors independently (needs libsodium and python3 cryptography).
 # python3 may be externally managed (PEP 668): use a venv inside .dart_tool, never the system site.
 cd "$(dirname "$0")/.." || exit 1
+. tool/picard_env.sh
 py=python3
 if ! $py -c "import cryptography" 2>/dev/null; then
   venv=.dart_tool/verify-venv

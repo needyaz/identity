@@ -10,14 +10,14 @@ analyze:
 test:
 	@if [ -n "$${PICARD_TESTS:-}" ]; then bash tool/picard_tests.sh test; exit $$?; fi; \
 	rc=0; \
-	echo "picard part: test"; $(MAKE) --no-print-directory test-full || rc=1; \
-	echo "picard part: test-swift"; $(MAKE) --no-print-directory test-swift || rc=1; \
+	echo "picard part: test"; $(MAKE) --no-print-directory test-full || { echo "FAIL: test-full failed"; rc=1; }; \
+	echo "picard part: test-swift"; $(MAKE) --no-print-directory test-swift || { echo "FAIL: test-swift failed"; rc=1; }; \
 	exit $$rc
 
 ## dart test (results file written), then re-derive the SPEC.md vectors independently
 test-full:
 	@rc=0; \
-	dart pub get || rc=1; \
+	bash tool/picard_steps.sh pub || rc=1; \
 	bash tool/picard_steps.sh dart || rc=1; \
 	bash tool/verify_vectors.sh || rc=1; \
 	exit $$rc

@@ -8,6 +8,7 @@
 # The caller checks PICARD_TESTS is non-empty; anything unusable prints FAIL:.
 set -u
 cd "$(dirname "$0")/.." || exit 1
+. tool/picard_env.sh
 mode="${1:-test}"
 steps="bash tool/picard_steps.sh"
 tests="${PICARD_TESTS:-}"
